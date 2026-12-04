@@ -76,11 +76,13 @@ fun EmomPhase(
             }
         },
         metrics = {
-            SetMetricsCard(
+            SetMetricsLine(
                 reps = step.repsDisplay,
                 loadValue = step.loadValue,
                 loadUnit = step.loadUnit,
-                modifier = Modifier.padding(top = 24.dp),
+                restSeconds = step.restSeconds,
+                rpe = step.rpe,
+                modifier = Modifier.padding(top = 20.dp),
             )
         },
     ) {

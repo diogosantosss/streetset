@@ -57,7 +57,5 @@ private fun StreetSetApp(keepScreenOn: Boolean) {
             .fillMaxSize()
             .background(colors.background)
             .then(if (keepScreenOn) Modifier.keepScreenOn() else Modifier),
-    ) {
-        StreetSetNavigation(hazeState = hazeState)
-    }
+    ) { StreetSetNavigation(hazeState = hazeState) }
 }

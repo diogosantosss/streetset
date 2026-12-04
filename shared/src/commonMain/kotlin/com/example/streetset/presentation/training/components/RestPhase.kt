@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -46,24 +47,29 @@ fun RestPhase(
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp),
         modifier = modifier
             .fillMaxWidth()
-            .padding(top = 24.dp),
+            .padding(top = 12.dp),
     ) {
-        ProtocolKicker(
-            text = "REST",
-            color = colors.textTertiary,
-            letterSpacing = 1.6.sp,
-        )
-
-        TrainingClock(
-            progress = progress,
-            accent = accent,
-            label = "rest_progress",
-            modifier = Modifier
-                .padding(top = 28.dp)
-                .size(248.dp),
+        // REST, the dial and its total read as one compact timer block.
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            ProtocolKicker(
+                text = "REST",
+                color = colors.textSecondary,
+                letterSpacing = 1.2.sp,
+                fontSize = 13.sp,
+            )
+
+            TrainingClock(
+                progress = progress,
+                accent = accent,
+                label = "rest_progress",
+                modifier = Modifier.size(248.dp),
+            ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center,
@@ -85,16 +91,23 @@ fun RestPhase(
             }
         }
 
-        Text(
-            text = "${formatRestSecondsShort(restTotalSeconds)} total",
-            fontSize = 12.sp,
-            color = colors.textTertiary,
-            modifier = Modifier.padding(top = 12.dp),
-        )
+            Box(
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .background(colors.surfaceHigh.copy(alpha = 0.45f))
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
+            ) {
+                Text(
+                    text = "Total ${formatRestSecondsShort(restTotalSeconds)}",
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = colors.textSecondary,
+                )
+            }
+        }
 
         Row(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.padding(top = 22.dp),
         ) {
             RestAdjustButton(
                 label = "−15s",
@@ -108,10 +121,7 @@ fun RestPhase(
             )
         }
 
-        NextUpCard(
-            step = nextStep,
-            modifier = Modifier.padding(top = 28.dp),
-        )
+        NextUpCard(step = nextStep)
     }
 }
 
@@ -127,17 +137,18 @@ private fun RestAdjustButton(
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
+            .widthIn(min = 96.dp)
             .clip(CircleShape)
-            .background(colors.surfaceHigh.copy(alpha = 0.6f))
-            .border(1.dp, colors.border.copy(alpha = 0.5f), CircleShape)
+            .background(colors.surfaceHigh.copy(alpha = 0.35f))
+            .border(1.dp, colors.border.copy(alpha = 0.35f), CircleShape)
             .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 24.dp, vertical = 12.dp),
+            .padding(horizontal = 20.dp, vertical = 12.dp),
     ) {
         Text(
             text = label,
-            fontSize = 16.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = colors.textPrimary.copy(alpha = contentAlpha),
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Medium,
+            color = colors.textSecondary.copy(alpha = contentAlpha),
         )
     }
 }

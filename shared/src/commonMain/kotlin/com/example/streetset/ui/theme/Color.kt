@@ -118,3 +118,71 @@ val paperColors = AppColors(
     error = Color(0xFFD93A3A),
     glow = Color(0x00000000),
 )
+
+/** E · Basalt — cool mid-grey between the dark and light palettes. */
+val basaltColors = AppColors(
+    background = Color(0xFF3B4247),
+    surface = Color(0xFF454D53),
+    surfaceHigh = Color(0xFF505960),
+    border = Color(0xFF66727A),
+    textPrimary = Color(0xFFF4F7F8),
+    textSecondary = Color(0xFFC2CBD0),
+    textTertiary = Color(0xFFADB7BC),
+    accent = Color(0xFFE9F1F4),
+    success = Color(0xFF63D6A0),
+    onAccent = Color(0xFF293136),
+    shadow = Color(0x33000000),
+    error = Color(0xFFFF7A7A),
+    glow = Color(0x14FFFFFF),
+)
+
+/** F · Plum — muted purple mid-grey. */
+val plumColors = AppColors(
+    background = Color(0xFF4A3E4C),
+    surface = Color(0xFF554858),
+    surfaceHigh = Color(0xFF615364),
+    border = Color(0xFF796B7D),
+    textPrimary = Color(0xFFF8F2F7),
+    textSecondary = Color(0xFFD6CAD9),
+    textTertiary = Color(0xFFC0B2C4),
+    accent = Color(0xFFF6EEF5),
+    success = Color(0xFF6FD39B),
+    onAccent = Color(0xFF352D38),
+    shadow = Color(0x33000000),
+    error = Color(0xFFFF7777),
+    glow = Color(0x14FFFFFF),
+)
+
+/** G · Cobalt — saturated blue mid-grey. */
+val cobaltColors = AppColors(
+    background = Color(0xFF344451),
+    surface = Color(0xFF3E4F5D),
+    surfaceHigh = Color(0xFF485B6A),
+    border = Color(0xFF607485),
+    textPrimary = Color(0xFFF1F6F9),
+    textSecondary = Color(0xFFC5D2DC),
+    textTertiary = Color(0xFFA5B6C2),
+    accent = Color(0xFFEAF3F8),
+    success = Color(0xFF66D6A0),
+    onAccent = Color(0xFF25323C),
+    shadow = Color(0x33000000),
+    error = Color(0xFFFF7A7A),
+    glow = Color(0x14FFFFFF),
+)
+
+/** H · Wine — muted burgundy mid-grey. */
+val wineColors = AppColors(
+    background = Color(0xFF49363B),
+    surface = Color(0xFF544147),
+    surfaceHigh = Color(0xFF604D53),
+    border = Color(0xFF7A666D),
+    textPrimary = Color(0xFFF8F1F2),
+    textSecondary = Color(0xFFD6C5C9),
+    textTertiary = Color(0xFFC0ADB2),
+    accent = Color(0xFFF7EEF1),
+    success = Color(0xFF6FD39B),
+    onAccent = Color(0xFF352B2E),
+    shadow = Color(0x33000000),
+    error = Color(0xFFFF7777),
+    glow = Color(0x14FFFFFF),
+)

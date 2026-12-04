@@ -316,10 +316,11 @@ internal fun ProtocolKicker(
     text: String,
     color: Color = LocalAppColors.current.textTertiary,
     letterSpacing: TextUnit = 1.4.sp,
+    fontSize: TextUnit = 11.sp,
 ) {
     Text(
         text = text,
-        fontSize = 11.sp,
+        fontSize = fontSize,
         fontWeight = FontWeight.SemiBold,
         letterSpacing = letterSpacing,
         color = color,

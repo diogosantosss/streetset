@@ -15,6 +15,10 @@ enum class AppTheme(
     val colors: AppColors,
     val isDark: Boolean,
 ) {
+    Basalt("Basalt", basaltColors, true),
+    Plum("Plum", plumColors, true),
+    Cobalt("Cobalt", cobaltColors, true),
+    Wine("Wine", wineColors, true),
     Graphite("Graphite", graphiteColors, true),
     Slate("Slate", slateColors, true),
     WarmAsh("Warm Ash", warmAshColors, true),

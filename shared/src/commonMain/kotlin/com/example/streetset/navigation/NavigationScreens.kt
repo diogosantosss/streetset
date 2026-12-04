@@ -42,7 +42,7 @@ internal object StatsHomeScreen : Screen {
 internal object SettingsHomeScreen : Screen {
     @Composable
     override fun Content() {
-        SettingsScreen()
+        SettingsScreen(hazeState = LocalHaze.current)
     }
 }
 

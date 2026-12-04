@@ -25,9 +25,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.composables.icons.lucide.Activity
-import com.composables.icons.lucide.Gauge
 import com.composables.icons.lucide.Lucide
-import com.composables.icons.lucide.Timer
 import com.example.streetset.data.entities.Block
 import com.example.streetset.data.entities.PlannedSet
 import com.example.streetset.presentation.sessiondetail.model.BlockWithSets
@@ -35,7 +33,6 @@ import com.example.streetset.presentation.sessiondetail.model.TrainingProtocol
 import com.example.streetset.presentation.training.model.ActiveProtocolState
 import com.example.streetset.presentation.training.model.MetronomeUiState
 import com.example.streetset.presentation.training.model.WorkoutStep
-import com.example.streetset.presentation.training.model.formatRestSecondsShort
 import com.example.streetset.ui.theme.AppTheme
 import com.example.streetset.ui.theme.LocalAppColors
 import com.example.streetset.ui.theme.TrainingProtocolColors
@@ -136,34 +133,20 @@ fun MetronomePhase(
             MetaChip(icon = Lucide.Activity, text = "${metronome.bpm} BPM")
         }
 
-        SetMetricsCard(
+        SetMetricsLine(
             reps = step.repsDisplay,
             loadValue = step.loadValue,
             loadUnit = step.loadUnit,
-            modifier = Modifier.padding(top = 28.dp),
+            restSeconds = step.restSeconds,
+            rpe = step.rpe,
+            modifier = Modifier
+                .align(Alignment.CenterHorizontally)
+                .padding(top = 20.dp),
         )
-
-        val hasMeta = step.restSeconds > 0 || step.rpe != null
-        if (hasMeta) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                modifier = Modifier.padding(top = 20.dp),
-            ) {
-                if (step.restSeconds > 0) {
-                    MetaChip(
-                        icon = Lucide.Timer,
-                        text = formatRestSecondsShort(step.restSeconds),
-                    )
-                }
-                step.rpe?.let { rpe ->
-                    MetaChip(icon = Lucide.Gauge, text = "RPE $rpe")
-                }
-            }
-        }
 
         NextUpCard(
             step = nextStep,
-            modifier = Modifier.padding(top = 28.dp),
+            modifier = Modifier.padding(top = 20.dp),
         )
     }
 }

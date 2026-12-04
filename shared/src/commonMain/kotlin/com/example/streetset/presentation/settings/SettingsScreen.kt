@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Switch
@@ -26,7 +27,9 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -40,6 +43,8 @@ import com.example.streetset.ui.components.TopBarDefaults
 import com.example.streetset.ui.theme.AppTheme
 import com.example.streetset.ui.theme.LocalAppColors
 import com.example.streetset.ui.theme.TrainingProtocolColors
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeSource
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.viewmodel.koinViewModel
 import streetset.shared.generated.resources.Res
@@ -47,6 +52,7 @@ import streetset.shared.generated.resources.app_icon
 
 @Composable
 fun SettingsScreen(
+    hazeState: HazeState,
     settingsViewModel: SettingsViewModel = koinViewModel<SettingsViewModel>(),
 ) {
     val colors = LocalAppColors.current
@@ -54,6 +60,11 @@ fun SettingsScreen(
     val keepScreenOn by settingsViewModel.keepScreenOn.collectAsState()
     val appInfo = settingsViewModel.appInfo
     val statusBarPadding = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val listState = rememberLazyListState()
+
+    val scrolled by remember {
+        derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 0 }
+    }
 
     Box(
         modifier = Modifier
@@ -61,7 +72,9 @@ fun SettingsScreen(
             .background(colors.background),
     ) {
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .hazeSource(hazeState),
             contentPadding = PaddingValues(
                 start = 16.dp,
                 end = 16.dp,
@@ -140,6 +153,8 @@ fun SettingsScreen(
 
         TopBar(
             title = "Settings",
+            scrolled = scrolled,
+            hazeState = hazeState,
             modifier = Modifier.align(Alignment.TopCenter),
         )
     }
@@ -213,6 +228,9 @@ private fun ThemeSelector(
                             maxLines = 1,
                         )
                     }
+                }
+                if (row.size == 1) {
+                    Spacer(modifier = Modifier.weight(1f))
                 }
             }
         }
