@@ -2,9 +2,7 @@ package com.example.streetset.presentation.training.timer
 
 import com.example.streetset.audio.CountdownAudio
 import com.example.streetset.presentation.training.model.ActiveProtocolState
-import com.example.streetset.presentation.training.model.HoldUiState
-import com.example.streetset.presentation.training.model.WorkoutStep
-import com.example.streetset.presentation.training.model.holdTargetSeconds
+import com.example.streetset.ui.components.training.HoldUiState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -30,8 +28,9 @@ class HoldTimer(
 
     var onCompleted: (() -> Unit)? = null
 
-    override fun configure(step: WorkoutStep) {
-        val target = step.holdTargetSeconds()
+    /** Prepares an isometric hold that lasts [targetSeconds]. */
+    fun configure(targetSeconds: Int) {
+        val target = targetSeconds.coerceAtLeast(1)
         audio.reset()
         _state.value = ActiveProtocolState.Hold(
             uiState = HoldUiState.IDLE,

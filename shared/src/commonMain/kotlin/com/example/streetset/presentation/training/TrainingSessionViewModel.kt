@@ -13,6 +13,7 @@ import com.example.streetset.presentation.sessiondetail.model.BlockWithSets
 import com.example.streetset.presentation.sessiondetail.model.buildBlocksWithSets
 import com.example.streetset.presentation.training.model.ActiveProtocolState
 import com.example.streetset.presentation.training.model.WorkoutStep
+import com.example.streetset.presentation.training.model.holdTargetSeconds
 import com.example.streetset.presentation.training.model.restAfterSeconds
 import com.example.streetset.presentation.training.timer.EMOMTimer
 import com.example.streetset.presentation.training.timer.HoldTimer
@@ -246,9 +247,16 @@ class TrainingSessionViewModel(
             return
         }
 
-        if (step.isEmom) emomTimer.configure(step)
-        if (step.isHold) holdTimer.configure(step)
-        if (step.isMetronome) metronomeTimer.configure(step)
+        if (step.isEmom) {
+            val block = step.blockWithSets.block
+            val interval = block.restBetweenRoundsSeconds
+                .takeIf { it > 0 }
+                ?: block.restSeconds.takeIf { it > 0 }
+                ?: DefaultEmomIntervalSeconds
+            emomTimer.configure(step.emomRounds, interval)
+        }
+        if (step.isHold) holdTimer.configure(step.holdTargetSeconds())
+        if (step.isMetronome) metronomeTimer.configure(step.metronomeBpm)
 
         updateState {
             it.copy(
@@ -586,6 +594,9 @@ class TrainingSessionViewModel(
     companion object {
         private const val TAG = "TrainingSessionViewModel"
         private const val NOTES_UPDATE_DELAY_MILLIS = 400L
+
+        /** Default interval between EMOM rounds when the block has no rest set. */
+        private const val DefaultEmomIntervalSeconds = 60
 
         /** Floor for the adjustable rest, so −15s can never reach zero. */
         private const val MinRestSeconds = 5

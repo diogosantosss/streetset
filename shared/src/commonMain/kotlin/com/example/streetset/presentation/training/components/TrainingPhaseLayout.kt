@@ -1,49 +1,27 @@
 package com.example.streetset.presentation.training.components
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.streetset.presentation.sessiondetail.model.TrainingProtocol
-import com.example.streetset.presentation.training.model.WorkoutStep
+import com.example.streetset.ui.components.training.SetProgressBar
 import com.example.streetset.ui.theme.LocalAppColors
 import com.example.streetset.ui.theme.TrainingProtocolColors
 
+/**
+ * Header shared by the manual phases (normal sets and group rounds): protocol
+ * chip, exercise title and a per-set progress bar.
+ */
 @Composable
 internal fun PhaseWorkingHeader(
     protocol: TrainingProtocol,
@@ -83,273 +61,6 @@ internal fun PhaseWorkingHeader(
             total = total,
             color = accent,
             modifier = Modifier.padding(top = 16.dp),
-        )
-    }
-}
-
-@Composable
-internal fun SetProgressBar(
-    current: Int,
-    total: Int,
-    color: Color,
-    modifier: Modifier = Modifier,
-) {
-    if (total <= 1) return
-    val track = LocalAppColors.current.textTertiary.copy(alpha = 0.25f)
-
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier.fillMaxWidth(),
-    ) {
-        repeat(total) { index ->
-            val number = index + 1
-            val isCurrent = number == current
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .height(if (isCurrent) 4.dp else 3.dp)
-                    .then(
-                        if (isCurrent) {
-                            Modifier.shadow(
-                                elevation = 10.dp,
-                                shape = RoundedCornerShape(2.dp),
-                                clip = false,
-                                ambientColor = color,
-                                spotColor = color,
-                            )
-                        } else {
-                            Modifier
-                        },
-                    )
-                    .clip(RoundedCornerShape(2.dp))
-                    .background(
-                        when {
-                            number < current -> color.copy(alpha = 0.45f)
-                            isCurrent -> color
-                            else -> track
-                        },
-                    ),
-            )
-        }
-    }
-}
-
-@Composable
-internal fun TimedProtocolScaffold(
-    title: String,
-    highlight: String,
-    protocol: TrainingProtocol,
-    progress: Float,
-    progressLabel: String,
-    footer: String,
-    nextStep: WorkoutStep?,
-    modifier: Modifier = Modifier,
-    extraBelowRing: @Composable (() -> Unit)? = null,
-    metrics: @Composable (() -> Unit)? = null,
-    ringContent: @Composable BoxScope.() -> Unit,
-) {
-    val colors = LocalAppColors.current
-    val accent = TrainingProtocolColors.colorFor(protocol.name, colors.accent)
-
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(top = 16.dp),
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            ProtocolChip(protocol = protocol)
-            Spacer(modifier = Modifier.weight(1f))
-            Text(
-                text = highlight,
-                fontSize = 13.sp,
-                color = colors.textSecondary,
-            )
-        }
-
-        Text(
-            text = title,
-            fontSize = 28.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = colors.textPrimary,
-            textAlign = TextAlign.Center,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 16.dp)
-                .padding(horizontal = 12.dp),
-        )
-
-        TrainingClock(
-            progress = progress,
-            accent = accent,
-            label = progressLabel,
-            modifier = Modifier
-                .padding(top = 32.dp)
-                .size(248.dp),
-            content = ringContent,
-        )
-
-        extraBelowRing?.invoke()
-
-        metrics?.invoke()
-
-        Text(
-            text = footer,
-            fontSize = 13.sp,
-            color = colors.textTertiary,
-            modifier = Modifier.padding(top = 20.dp),
-        )
-
-        NextUpCard(
-            step = nextStep,
-            modifier = Modifier.padding(top = 28.dp),
-        )
-    }
-}
-
-@Composable
-internal fun ProtocolStartButton(
-    onStart: () -> Unit,
-    modifier: Modifier = Modifier.size(140.dp),
-) {
-    val colors = LocalAppColors.current
-    Button(
-        onClick = onStart,
-        shape = CircleShape,
-        colors = ButtonDefaults.buttonColors(
-            containerColor = colors.accent,
-            contentColor = colors.onAccent,
-        ),
-        modifier = modifier,
-    ) {
-        Text(
-            text = "START",
-            fontSize = 16.sp,
-            fontWeight = FontWeight.SemiBold,
-            letterSpacing = 1.sp,
-        )
-    }
-}
-
-@Composable
-internal fun <T> ProtocolCenterAnimated(
-    targetState: T,
-    label: String,
-    content: @Composable (T) -> Unit,
-) {
-    AnimatedContent(
-        targetState = targetState,
-        transitionSpec = {
-            (scaleIn(tween(220)) + fadeIn(tween(220)))
-                .togetherWith(scaleOut(tween(180)) + fadeOut(tween(180)))
-        },
-        label = label,
-        content = { content(it) },
-    )
-}
-
-@Composable
-internal fun ProtocolGetReady(secondsLeft: Int, label: String) {
-    val colors = LocalAppColors.current
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        ProtocolKicker("GET READY")
-        SlidingNumber(
-            value = secondsLeft,
-            label = label,
-            slideDivisor = 4,
-            letterSpacing = TextUnit.Unspecified,
-            color = colors.textPrimary,
-        )
-    }
-}
-
-@Composable
-internal fun ProtocolRunningSeconds(
-    secondsLeft: Int,
-    label: String,
-    kicker: String? = null,
-) {
-    val colors = LocalAppColors.current
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        if (kicker != null) {
-            ProtocolKicker(kicker)
-        }
-        SlidingNumber(
-            value = secondsLeft,
-            label = label,
-            padStart = 2,
-            slideDivisor = 6,
-            letterSpacing = (-2).sp,
-            color = colors.textPrimary,
-        )
-    }
-}
-
-@Composable
-internal fun ProtocolDoneCenter(
-    subtitle: String,
-    accent: Color,
-) {
-    val colors = LocalAppColors.current
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        ProtocolKicker(
-            text = "DONE",
-            color = accent,
-            letterSpacing = 1.6.sp,
-        )
-        Text(
-            text = subtitle,
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Medium,
-            color = colors.textPrimary,
-            modifier = Modifier.padding(top = 6.dp),
-        )
-    }
-}
-
-@Composable
-internal fun ProtocolKicker(
-    text: String,
-    color: Color = LocalAppColors.current.textTertiary,
-    letterSpacing: TextUnit = 1.4.sp,
-    fontSize: TextUnit = 11.sp,
-) {
-    Text(
-        text = text,
-        fontSize = fontSize,
-        fontWeight = FontWeight.SemiBold,
-        letterSpacing = letterSpacing,
-        color = color,
-    )
-}
-
-@Composable
-private fun SlidingNumber(
-    value: Int,
-    label: String,
-    slideDivisor: Int,
-    letterSpacing: TextUnit,
-    color: Color,
-    padStart: Int? = null,
-) {
-    AnimatedContent(
-        targetState = value,
-        transitionSpec = {
-            (fadeIn(tween(240)) + slideInVertically(tween(240), initialOffsetY = { -it / slideDivisor }))
-                .togetherWith(fadeOut(tween(200)) + slideOutVertically(tween(200), targetOffsetY = { it / slideDivisor }))
-        },
-        label = label,
-    ) { number ->
-        Text(
-            text = padStart?.let { number.toString().padStart(it, '0') } ?: "$number",
-            fontSize = 86.sp,
-            fontWeight = FontWeight.SemiBold,
-            letterSpacing = letterSpacing,
-            color = color,
         )
     }
 }

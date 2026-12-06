@@ -1,4 +1,4 @@
-package com.example.streetset.presentation.training.components
+package com.example.streetset.ui.components.training
 
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -33,7 +33,8 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /**
- * Timer dial shared by the training phases: Rest, EMOM, Hold and Metronome.
+ * Timer dial shared by the training phases and the free workout: Rest, EMOM,
+ * Hold and Metronome.
  *
  * The caller owns the countdown logic and the center content; this composable
  * only draws the ring, its soft glow and the animated sweep. `pulse` is used by

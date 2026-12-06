@@ -72,6 +72,7 @@ fun SettingsScreen(
             .background(colors.background),
     ) {
         LazyColumn(
+            state = listState,
             modifier = Modifier
                 .fillMaxSize()
                 .hazeSource(hazeState),

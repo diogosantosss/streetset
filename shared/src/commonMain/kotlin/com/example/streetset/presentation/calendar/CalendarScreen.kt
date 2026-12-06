@@ -72,6 +72,7 @@ import com.composables.icons.lucide.ChevronRight
 import com.composables.icons.lucide.ClipboardPaste
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Plus
+import com.composables.icons.lucide.Timer
 import com.composables.icons.lucide.Trash2
 import com.example.streetset.data.dao.DaySession
 import com.example.streetset.data.dao.DaySummary
@@ -108,6 +109,7 @@ private data class SelectedDay(
 fun CalendarScreen(
     hazeState: HazeState,
     onSessionClick: (sessionId: Int, title: String) -> Unit,
+    onFreeWorkoutClick: () -> Unit,
     calendarViewModel: CalendarViewModel = koinViewModel<CalendarViewModel>(),
     createViewModel: CreateSessionCalendarViewModel = koinViewModel<CreateSessionCalendarViewModel>(),
     deleteViewModel: DeleteSessionViewModel = koinViewModel<DeleteSessionViewModel>(),
@@ -183,6 +185,7 @@ fun CalendarScreen(
                                 scope.launch { pagerState.animateScrollToPage(InitialPage) }
                             },
                             onImport = importViewModel::open,
+                            onFreeWorkout = onFreeWorkoutClick,
                         )
                     }
                 }
@@ -410,6 +413,7 @@ private fun DaySection(
     onDelete: (DaySession) -> Unit,
     onToday: () -> Unit,
     onImport: () -> Unit,
+    onFreeWorkout: () -> Unit,
 ) {
     AnimatedContent(
         targetState = day,
@@ -424,6 +428,7 @@ private fun DaySection(
             onDelete = onDelete,
             onToday = onToday,
             onImport = onImport,
+            onFreeWorkout = onFreeWorkout,
         )
     }
 }
@@ -437,6 +442,7 @@ private fun DaySectionContent(
     onDelete: (DaySession) -> Unit,
     onToday: () -> Unit,
     onImport: () -> Unit,
+    onFreeWorkout: () -> Unit,
 ) {
     val colors = LocalAppColors.current
     val date = day.date
@@ -504,6 +510,8 @@ private fun DaySectionContent(
             AddSessionRow(onClick = onAdd)
             InsetDivider()
             ImportSessionsRow(onClick = onImport)
+            InsetDivider()
+            FreeWorkoutRow(onClick = onFreeWorkout)
         }
     }
 }
@@ -538,6 +546,38 @@ private fun ImportSessionsRow(onClick: () -> Unit) {
         Icon(Lucide.ClipboardPaste, null, tint = colors.textSecondary, modifier = Modifier.size(14.dp))
         Spacer(modifier = Modifier.width(8.dp))
         Text("Import from spreadsheet", fontSize = 15.sp, color = colors.textSecondary)
+    }
+}
+
+@Composable
+private fun FreeWorkoutRow(onClick: () -> Unit) {
+    val colors = LocalAppColors.current
+
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .heightIn(min = 56.dp)
+            .padding(horizontal = 16.dp),
+    ) {
+        Icon(Lucide.Timer, null, tint = colors.accent, modifier = Modifier.size(16.dp))
+        Spacer(modifier = Modifier.width(10.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = "Free workout",
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Medium,
+                color = colors.textPrimary,
+            )
+            Text(
+                text = "Rest, metronome, hold & EMOM",
+                fontSize = 12.sp,
+                color = colors.textSecondary,
+                modifier = Modifier.padding(top = 1.dp),
+            )
+        }
+        Icon(Lucide.ChevronRight, null, tint = colors.textTertiary, modifier = Modifier.size(18.dp))
     }
 }
 

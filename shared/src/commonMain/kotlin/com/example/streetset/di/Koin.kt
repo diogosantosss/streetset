@@ -5,6 +5,7 @@ import com.example.streetset.presentation.calendar.CalendarViewModel
 import com.example.streetset.presentation.calendar.CreateSessionCalendarViewModel
 import com.example.streetset.presentation.calendar.DeleteSessionViewModel
 import com.example.streetset.presentation.calendar.ImportSessionsViewModel
+import com.example.streetset.presentation.freeworkout.FreeWorkoutViewModel
 import com.example.streetset.presentation.sessiondetail.AddBlockViewModel
 import com.example.streetset.presentation.sessiondetail.BlockOptionsViewModel
 import com.example.streetset.presentation.sessiondetail.SessionBlocksViewModel
@@ -55,6 +56,9 @@ val appModule = module {
 
     // Training VM
     viewModel { (sessionId: Int) -> TrainingSessionViewModel(sessionId) }
+
+    // Free workout VM
+    viewModelOf(::FreeWorkoutViewModel)
 }
 
 fun initKoin(appDeclaration: KoinAppDeclaration = {}) {

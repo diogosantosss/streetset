@@ -1,9 +1,8 @@
 package com.example.streetset.presentation.training.timer
 
 import com.example.streetset.audio.CountdownAudio
-import com.example.streetset.presentation.training.components.EmomUiState
 import com.example.streetset.presentation.training.model.ActiveProtocolState
-import com.example.streetset.presentation.training.model.WorkoutStep
+import com.example.streetset.ui.components.training.EmomUiState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -29,19 +28,20 @@ class EMOMTimer(
 
     var onAllRoundsCompleted: (() -> Unit)? = null
 
-    override fun configure(step: WorkoutStep) {
-        val block = step.blockWithSets.block
-        val interval = block.restBetweenRoundsSeconds
-            .takeIf { it > 0 }
-            ?: block.restSeconds.takeIf { it > 0 }
-            ?: 60
-
+    /**
+     * Prepares a new EMOM with [rounds] rounds separated by [intervalSeconds].
+     * The caller resolves the interval (between rounds, rest, or the 60s
+     * default) so the timer stays free of training-specific models.
+     */
+    fun configure(rounds: Int, intervalSeconds: Int) {
         audio.reset()
+
+        val interval = intervalSeconds.coerceAtLeast(1)
 
         _state.value = ActiveProtocolState.Emom(
             uiState = EmomUiState.IDLE,
             currentRound = 0,
-            totalRounds = step.emomRounds,
+            totalRounds = rounds,
             secondsLeft = interval,
             prepareSecondsLeft = 5,
             intervalSeconds = interval,

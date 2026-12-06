@@ -1,4 +1,4 @@
-package com.example.streetset.presentation.training.components
+package com.example.streetset.ui.components.training
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
@@ -15,8 +15,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
 import com.example.streetset.ui.theme.LocalAppColors
 
+/** Animated two-digit value used by the rest countdown. */
 @Composable
-fun DigitFlip(
+internal fun DigitFlip(
     value: String,
     modifier: Modifier = Modifier,
 ) {

@@ -1,7 +1,9 @@
 package com.example.streetset.presentation.training.model
 
 import com.example.streetset.presentation.sessiondetail.model.TrainingProtocol
-import com.example.streetset.presentation.training.components.EmomUiState
+import com.example.streetset.ui.components.training.EmomUiState
+import com.example.streetset.ui.components.training.HoldUiState
+import com.example.streetset.ui.components.training.MetronomeUiState
 
 private const val DefaultEmomIntervalSeconds = 60
 private const val DefaultPrepareSeconds = 5
@@ -82,16 +84,4 @@ sealed interface ActiveProtocolState {
             )
         }
     }
-}
-
-enum class HoldUiState {
-    IDLE,
-    RUNNING,
-    PREPARE_COUNTDOWN,
-    COMPLETED,
-}
-
-enum class MetronomeUiState {
-    IDLE,
-    RUNNING,
 }

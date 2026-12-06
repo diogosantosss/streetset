@@ -5,6 +5,7 @@ import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import com.example.streetset.presentation.calendar.CalendarScreen
+import com.example.streetset.presentation.freeworkout.FreeWorkoutScreen
 import com.example.streetset.presentation.sessiondetail.SessionDetailScreen
 import com.example.streetset.presentation.settings.SettingsScreen
 import com.example.streetset.presentation.stats.StatsScreen
@@ -25,6 +26,9 @@ internal object CalendarHomeScreen : Screen {
             hazeState = LocalHaze.current,
             onSessionClick = { sessionId, title ->
                 navigator.push(SessionDetailVoyagerScreen(sessionId, title))
+            },
+            onFreeWorkoutClick = {
+                navigator.push(FreeWorkoutVoyagerScreen)
             },
         )
     }
@@ -92,6 +96,19 @@ private data class TrainingSessionVoyagerScreen(
             hazeState = LocalHaze.current,
             onBack = { navigator.pop() },
             onFinish = { navigator.popUntil { screen -> screen is CalendarHomeScreen } },
+        )
+    }
+}
+
+/** Free workout screen wrapper; a standalone tool screen with no planned session. */
+private object FreeWorkoutVoyagerScreen : Screen {
+    @Composable
+    override fun Content() {
+        val navigator = LocalNavigator.currentOrThrow
+        FreeWorkoutScreen(
+            hazeState = LocalHaze.current,
+            onBack = { navigator.pop() },
+            onFinish = { navigator.pop() },
         )
     }
 }

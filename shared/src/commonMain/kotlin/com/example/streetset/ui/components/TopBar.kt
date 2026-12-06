@@ -3,7 +3,7 @@ package com.example.streetset.ui.components
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -26,7 +26,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -132,7 +131,7 @@ fun TopBar(
                         .padding(start = HorizontalPadding)
                         .clip(CircleShape)
                         .background(colors.surfaceHigh.copy(alpha = 0.80f))
-                        .pointerInput(Unit) { detectTapGestures { onBackClick() } }
+                        .clickable(onClick = onBackClick)
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -211,9 +210,7 @@ private fun TopBarAction(
             .size(TopBarActionSize)
             .clip(CircleShape)
             .background(colors.surfaceHigh.copy(alpha = 0.80f))
-            .pointerInput(Unit) {
-                detectTapGestures { onClick() }
-            },
+            .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Icon(

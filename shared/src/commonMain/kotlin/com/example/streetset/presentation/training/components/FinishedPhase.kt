@@ -50,6 +50,8 @@ fun FinishedPhase(
     notes: String,
     onNotesChange: (String) -> Unit,
     modifier: Modifier = Modifier,
+    /** Training shows sets/reps/volume; the free workout has none of those. */
+    showMetrics: Boolean = true,
 ) {
     val colors = LocalAppColors.current
 
@@ -122,41 +124,43 @@ fun FinishedPhase(
             )
         }
 
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 28.dp)
-                .height(0.5.dp)
-                .background(colors.textTertiary.copy(alpha = 0.28f)),
-        )
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 20.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            MetricCell(
-                icon = Lucide.Layers,
-                value = setsCompleted.toString(),
-                label = "SETS",
-                modifier = Modifier.weight(1f),
+        if (showMetrics) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 28.dp)
+                    .height(0.5.dp)
+                    .background(colors.textTertiary.copy(alpha = 0.28f)),
             )
-            if (totalReps > 0) {
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 20.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
                 MetricCell(
-                    icon = Lucide.Repeat,
-                    value = totalReps.toString(),
-                    label = "REPS",
+                    icon = Lucide.Layers,
+                    value = setsCompleted.toString(),
+                    label = "SETS",
                     modifier = Modifier.weight(1f),
                 )
-            }
-            if (volumeKg > 0) {
-                MetricCell(
-                    icon = Lucide.Dumbbell,
-                    value = formatVolume(volumeKg),
-                    label = "VOLUME",
-                    modifier = Modifier.weight(1f),
-                )
+                if (totalReps > 0) {
+                    MetricCell(
+                        icon = Lucide.Repeat,
+                        value = totalReps.toString(),
+                        label = "REPS",
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                if (volumeKg > 0) {
+                    MetricCell(
+                        icon = Lucide.Dumbbell,
+                        value = formatVolume(volumeKg),
+                        label = "VOLUME",
+                        modifier = Modifier.weight(1f),
+                    )
+                }
             }
         }
 

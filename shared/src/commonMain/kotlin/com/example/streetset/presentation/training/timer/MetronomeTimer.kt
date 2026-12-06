@@ -3,8 +3,7 @@ package com.example.streetset.presentation.training.timer
 import com.example.streetset.audio.AppAudio
 import com.example.streetset.audio.AppSound
 import com.example.streetset.presentation.training.model.ActiveProtocolState
-import com.example.streetset.presentation.training.model.MetronomeUiState
-import com.example.streetset.presentation.training.model.WorkoutStep
+import com.example.streetset.ui.components.training.MetronomeUiState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -26,10 +25,11 @@ class MetronomeTimer(
 
     private var beatJob: Job? = null
 
-    override fun configure(step: WorkoutStep) {
+    /** Prepares a metronome that beats at [bpm]. */
+    fun configure(bpm: Int) {
         _state.value = ActiveProtocolState.Metronome(
             uiState = MetronomeUiState.IDLE,
-            bpm = step.metronomeBpm,
+            bpm = bpm.coerceAtLeast(1),
             beatCount = 0,
         )
     }

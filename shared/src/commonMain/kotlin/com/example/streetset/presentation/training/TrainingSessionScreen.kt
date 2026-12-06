@@ -41,18 +41,22 @@ import androidx.compose.ui.unit.dp
 import com.example.streetset.presentation.settings.VolumeViewModel
 import com.example.streetset.presentation.training.components.CurrentGroupPhase
 import com.example.streetset.presentation.training.components.CurrentSetPhase
-import com.example.streetset.presentation.training.components.EmomPhase
 import com.example.streetset.presentation.training.components.FinishedPhase
 import com.example.streetset.presentation.training.components.FullWorkoutListAnimationMillis
 import com.example.streetset.presentation.training.components.FullWorkoutSection
-import com.example.streetset.presentation.training.components.HoldPhase
-import com.example.streetset.presentation.training.components.MetronomePhase
-import com.example.streetset.presentation.training.components.RestPhase
+import com.example.streetset.presentation.training.components.NextUpCard
+import com.example.streetset.presentation.training.components.SetMetricsLine
 import com.example.streetset.presentation.training.components.TrainingBottomBar
 import com.example.streetset.presentation.training.components.VolumeSheet
+import com.example.streetset.presentation.training.components.visual
 import com.example.streetset.presentation.training.components.volumeIcon
 import com.example.streetset.presentation.training.model.ActiveProtocolState
 import com.example.streetset.ui.components.BOTTOM_BAR_HEIGHT
+import com.example.streetset.ui.components.training.EmomPhase
+import com.example.streetset.ui.components.training.HoldPhase
+import com.example.streetset.ui.components.training.MetronomePhase
+import com.example.streetset.ui.components.training.RestPhase
+import com.example.streetset.ui.components.training.SetProgressBar
 import com.example.streetset.ui.components.ConfirmSheet
 import com.example.streetset.ui.components.TopBar
 import com.example.streetset.ui.components.TopBarDefaults
@@ -170,8 +174,13 @@ fun TrainingSessionScreen(
                             RestPhase(
                                 restSecondsLeft = uiState.restSecondsLeft,
                                 restTotalSeconds = uiState.restTotalSeconds,
-                                nextStep = nextStep,
                                 onAdjust = viewModel::adjustRest,
+                                nextUp = {
+                                    NextUpCard(
+                                        step = nextStep,
+                                        modifier = Modifier.padding(top = 20.dp),
+                                    )
+                                },
                             )
                         }
 
@@ -180,26 +189,58 @@ fun TrainingSessionScreen(
                                 when (val protocol = uiState.protocol) {
                                     is ActiveProtocolState.Emom -> {
                                         EmomPhase(
-                                            step = current,
-                                            emomUiState = protocol.uiState,
+                                            uiState = protocol.uiState,
                                             currentRound = protocol.currentRound,
                                             totalRounds = protocol.totalRounds,
                                             secondsLeft = protocol.secondsLeft,
                                             prepareSecondsLeft = protocol.prepareSecondsLeft,
-                                            nextStep = nextStep,
+                                            title = current.exerciseName,
+                                            visual = current.protocol.visual(),
                                             intervalSeconds = protocol.intervalSeconds,
                                             onStart = viewModel::startActiveProtocol,
+                                            metrics = {
+                                                SetMetricsLine(
+                                                    reps = current.repsDisplay,
+                                                    loadValue = current.loadValue,
+                                                    loadUnit = current.loadUnit,
+                                                    restSeconds = current.restSeconds,
+                                                    rpe = current.rpe,
+                                                    modifier = Modifier.padding(top = 20.dp),
+                                                )
+                                            },
+                                            nextUp = {
+                                                NextUpCard(
+                                                    step = nextStep,
+                                                    modifier = Modifier.padding(top = 28.dp),
+                                                )
+                                            },
                                         )
                                     }
 
                                     is ActiveProtocolState.Hold -> HoldPhase(
-                                        step = current,
-                                        holdUiState = protocol.uiState,
+                                        uiState = protocol.uiState,
                                         secondsLeft = protocol.secondsLeft,
                                         targetSeconds = protocol.targetSeconds,
                                         prepareSecondsLeft = protocol.prepareSecondsLeft,
-                                        nextStep = nextStep,
+                                        title = current.exerciseName,
+                                        visual = current.protocol.visual(),
                                         onStart = viewModel::startActiveProtocol,
+                                        metrics = {
+                                            SetMetricsLine(
+                                                reps = current.repsDisplay,
+                                                loadValue = current.loadValue,
+                                                loadUnit = current.loadUnit,
+                                                restSeconds = current.restSeconds,
+                                                rpe = current.rpe,
+                                                modifier = Modifier.padding(top = 20.dp),
+                                            )
+                                        },
+                                        nextUp = {
+                                            NextUpCard(
+                                                step = nextStep,
+                                                modifier = Modifier.padding(top = 28.dp),
+                                            )
+                                        },
                                     )
 
                                     is ActiveProtocolState.Group -> CurrentGroupPhase(
@@ -209,10 +250,37 @@ fun TrainingSessionScreen(
                                     )
 
                                     is ActiveProtocolState.Metronome -> MetronomePhase(
-                                        step = current,
-                                        metronome = protocol,
-                                        nextStep = nextStep,
+                                        bpm = protocol.bpm,
+                                        beatCount = protocol.beatCount,
+                                        isRunning = protocol.isRunning,
+                                        title = current.exerciseName,
+                                        visual = current.protocol.visual(),
                                         onStart = viewModel::startActiveProtocol,
+                                        highlight = "Set ${current.setIndex} of ${current.totalSetsInBlock}",
+                                        headerExtra = {
+                                            SetProgressBar(
+                                                current = current.setIndex,
+                                                total = current.totalSetsInBlock,
+                                                color = current.protocol.visual().accent,
+                                                modifier = Modifier.padding(top = 16.dp),
+                                            )
+                                        },
+                                        metrics = {
+                                            SetMetricsLine(
+                                                reps = current.repsDisplay,
+                                                loadValue = current.loadValue,
+                                                loadUnit = current.loadUnit,
+                                                restSeconds = current.restSeconds,
+                                                rpe = current.rpe,
+                                                modifier = Modifier.padding(top = 20.dp),
+                                            )
+                                        },
+                                        nextUp = {
+                                            NextUpCard(
+                                                step = nextStep,
+                                                modifier = Modifier.padding(top = 20.dp),
+                                            )
+                                        },
                                     )
 
                                     ActiveProtocolState.Idle -> CurrentSetPhase(

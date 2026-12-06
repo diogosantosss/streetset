@@ -1,4 +1,4 @@
-package com.example.streetset.presentation.training.components
+package com.example.streetset.ui.components.training
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -17,27 +17,36 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.streetset.presentation.training.model.WorkoutStep
-import com.example.streetset.presentation.training.model.formatRestSecondsShort
+import com.example.streetset.ui.theme.AppTheme
 import com.example.streetset.ui.theme.LocalAppColors
 
-/** Smallest rest the −15s button allows. Matches the ViewModel floor. */
-private const val MinAdjustableRestSeconds = 5L
-
+/**
+ * Rest countdown shared by the training session and the free workout.
+ *
+ * @param adjustStepSeconds how much the −/+ buttons move the timer. The training
+ *   session uses 15s; the free workout uses 30s.
+ * @param minAdjustableSeconds floor for the − button so it can never reach zero.
+ * @param nextUp optional slot so the training session can inject its "up next"
+ *   card. The free workout leaves it empty.
+ */
 @Composable
-fun RestPhase(
+internal fun RestPhase(
     restSecondsLeft: Long,
     restTotalSeconds: Int,
-    nextStep: WorkoutStep?,
     onAdjust: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    adjustStepSeconds: Int = 15,
+    minAdjustableSeconds: Long = 5L,
+    accent: Color? = null,
+    nextUp: (@Composable () -> Unit)? = null,
 ) {
     val colors = LocalAppColors.current
-    val accent = colors.accent
+    val accentColor = accent ?: colors.accent
 
     val progress = if (restTotalSeconds <= 0) {
         0f
@@ -66,30 +75,30 @@ fun RestPhase(
 
             TrainingClock(
                 progress = progress,
-                accent = accent,
+                accent = accentColor,
                 label = "rest_progress",
                 modifier = Modifier.size(248.dp),
             ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center,
-            ) {
-                val time = formatRest(restSecondsLeft)
-                val parts = time.split(":")
-                val minutes = parts.getOrNull(0) ?: "00"
-                val secondsPart = parts.getOrNull(1) ?: "00"
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
+                ) {
+                    val time = formatRest(restSecondsLeft)
+                    val parts = time.split(":")
+                    val minutes = parts.getOrNull(0) ?: "00"
+                    val secondsPart = parts.getOrNull(1) ?: "00"
 
-                DigitFlip(value = minutes)
-                Text(
-                    text = ":",
-                    fontSize = 72.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = colors.textPrimary,
-                    modifier = Modifier.padding(horizontal = 6.dp),
-                )
-                DigitFlip(value = secondsPart)
+                    DigitFlip(value = minutes)
+                    Text(
+                        text = ":",
+                        fontSize = 72.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = colors.textPrimary,
+                        modifier = Modifier.padding(horizontal = 6.dp),
+                    )
+                    DigitFlip(value = secondsPart)
+                }
             }
-        }
 
             Box(
                 modifier = Modifier
@@ -98,7 +107,7 @@ fun RestPhase(
                     .padding(horizontal = 12.dp, vertical = 6.dp),
             ) {
                 Text(
-                    text = "Total ${formatRestSecondsShort(restTotalSeconds)}",
+                    text = "Total ${formatTotalSeconds(restTotalSeconds)}",
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Medium,
                     color = colors.textSecondary,
@@ -110,18 +119,18 @@ fun RestPhase(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             RestAdjustButton(
-                label = "−15s",
-                enabled = restSecondsLeft > MinAdjustableRestSeconds,
-                onClick = { onAdjust(-15) },
+                label = "−${adjustStepSeconds}s",
+                enabled = restSecondsLeft > minAdjustableSeconds,
+                onClick = { onAdjust(-adjustStepSeconds) },
             )
             RestAdjustButton(
-                label = "+15s",
+                label = "+${adjustStepSeconds}s",
                 enabled = true,
-                onClick = { onAdjust(15) },
+                onClick = { onAdjust(adjustStepSeconds) },
             )
         }
 
-        NextUpCard(step = nextStep)
+        nextUp?.invoke()
     }
 }
 
@@ -159,13 +168,39 @@ private fun formatRest(seconds: Long): String {
     return "$m:$s"
 }
 
-@Preview(showBackground = true)
+private fun formatTotalSeconds(seconds: Int): String {
+    val m = seconds / 60
+    val s = seconds % 60
+    return if (m > 0 && s > 0) "${m}m ${s}s" else if (m > 0) "${m}m" else "${s}s"
+}
+
+@Preview(showBackground = true, name = "RestPhase - Training")
 @Composable
 private fun RestPhasePreview() {
-    RestPhase(
-        restSecondsLeft = 90,
-        restTotalSeconds = 90,
-        nextStep = null,
-        onAdjust = {},
-    )
+    AppTheme(theme = AppTheme.Graphite) {
+        Column(modifier = Modifier.background(LocalAppColors.current.background).padding(24.dp)) {
+            RestPhase(
+                restSecondsLeft = 90,
+                restTotalSeconds = 90,
+                onAdjust = {},
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, name = "RestPhase - Free workout")
+@Composable
+private fun RestPhaseFreePreview() {
+    AppTheme(theme = AppTheme.Graphite) {
+        Column(modifier = Modifier.background(LocalAppColors.current.background).padding(24.dp)) {
+            RestPhase(
+                restSecondsLeft = 120,
+                restTotalSeconds = 120,
+                adjustStepSeconds = 30,
+                minAdjustableSeconds = 30L,
+                accent = PreviewRestVisual.accent,
+                onAdjust = {},
+            )
+        }
+    }
 }
